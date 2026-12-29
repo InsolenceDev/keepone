@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Find exact copies, choose which filenames to keep and download a cleaned ZIP. Compare files in your browser without uploading or deleting anything.">
+<title>Keepone · Find duplicate files</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap mast">
+  <a class="brand" href="./"><img src="icon.svg" width="39" height="39" alt="">Keepone</a>
+  <span class="local"><i data-icon="ShieldCheck"></i>Files stay on this device</span>
+  <a class="source" href="https://github.com/InsolenceDev/keepone"><i data-icon="Github"></i>Source</a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Find duplicate files</h1><p>Choose which copies to keep. Your original files stay untouched.</p></div>
+    <div class="actions">
+      <input id="files" type="file" multiple hidden>
+      <input id="folder" type="file" webkitdirectory multiple hidden>
+      <button id="chooseFiles"><i data-icon="Files"></i>Choose files</button>
+      <button class="primary" id="chooseFolder"><i data-icon="FolderOpen"></i>Choose folder</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to compare files on this device.</noscript>
+  <p role="alert" id="error"></p>
+  <div id="busy" hidden><span id="progress">Preparing example…</span><button id="cancel">Cancel</button></div>
+  <section id="work" aria-label="Comparison" hidden>
+    <div class="summary">
+      <span class="tag" id="sample">Example</span>
+      <strong id="summary"></strong>
+      <span class="spacer"></span>
+      <button id="showSample" class="link" hidden>Try example</button>
+      <button id="clear" class="link"><i data-icon="X"></i>Clear</button>
+    </div>
+    <div id="empty" hidden>
+      <i data-icon="CircleCheck"></i><h2>No duplicates found</h2>
+      <p>Every file in this selection has different content.</p>
+    </div>
+    <div class="layout" id="layout">
+      <section class="nav" aria-labelledby="groupTitle">
+        <h2 id="groupTitle">Duplicate groups</h2>
+        <div id="groups"></div>
+      </section>
+      <section id="compare" aria-label="Compare identical copies">
+        <div class="toolbar">
+          <h2 id="title" tabindex="-1">Keep a copy</h2>
+          <span id="match"><i data-icon="BadgeCheck"></i>Byte-for-byte match</span>
+        </div>
+        <div class="inspect">
+          <figure><div id="preview"></div><figcaption id="size"></figcaption></figure>
+          <fieldset><legend class="sr">Copies to keep</legend><div id="choices"></div></fieldset>
+        </div>
+        <div class="rule">
+          <label for="policy">For all groups</label>
+          <select id="policy">
+            <option value="first">Keep first listed</option>
+            <option value="newest">Keep newest</option>
+            <option value="oldest">Keep oldest</option>
+            <option value="all">Keep all copies</option>
+            <option value="custom" disabled>Custom choices</option>
+          </select>
+        </div>
+      </section>
+    </div>
+    <div class="result">
+      <div class="total"><i data-icon="PackageCheck"></i><div><strong id="result"></strong><p id="saving"></p></div></div>
+      <div class="actions"><button id="review"><i data-icon="ListChecks"></i>Review files</button><button id="zip" class="primary"><i data-icon="Download"></i>Download ZIP</button></div>
+    </div>
+    <p id="notice" hidden></p>
+  </section>
+  <div id="blank" hidden><i data-icon="FolderOpen"></i><h2>Choose files or a folder above</h2><p>You can also drop files here.</p><button id="again">Try example</button></div>
+  <p id="status" role="status"></p>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="toolbar">
+      <h2 id="reviewTitle">Review files</h2>
+      <button id="closeReview" class="link" aria-label="Close review"><i data-icon="X"></i></button>
+    </div>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Find a file or folder" aria-label="Find a file or folder" autofocus>
+      <select id="filter" aria-label="Which files to show">
+        <option value="all">All files</option>
+        <option value="included">Included</option>
+        <option value="excluded">Excluded</option>
+        <option value="renamed">Adjusted paths</option>
+      </select>
+    </div>
+    <div id="reviewRows" tabindex="0" role="region" aria-label="File decisions"></div>
+    <div class="pager">
+      <span id="range" role="status"></span>
+      <button id="prev" aria-label="Previous page"><i data-icon="ChevronLeft"></i></button>
+      <button id="next" aria-label="Next page"><i data-icon="ChevronRight"></i></button>
+    </div>
+    <p>The JSON report lists all files, including names and folder paths. Share it carefully.</p>
+    <button id="report" class="primary"><i data-icon="FileJson"></i>Save report</button>
+  </dialog>
+  <details><summary>How does Keepone compare files?</summary>
+    <p>First it checks sizes. For groups of three or more files of the same size, it can also use SHA-256 to rule out different content in blocks. Each match is confirmed byte for byte. This finds exact copies, including renamed files and empty files. Edited pictures or different encodings count as different files.</p>
+    <p>Choose up to 10,000 files. Each selection replaces the last one. Use Choose folder for nested folders. Dates use UTC. Ties keep the first listed copy. Unique files are always included.</p>
+    <p>ZIP exports store up to 256 MiB of file data without compression. The archive contains the selected copies and unique files, omitting empty folders. It preserves file contents, including any embedded metadata. It uses a fixed date for entries. Long, unsafe or conflicting names may change. Save the JSON report to review every path. It contains filenames and folder names, so share it carefully.</p>
+  </details>
+</main>
+<footer class="wrap"><a href="https://insolencedev.github.io/">More tools by Insolence</a><a href="credits.txt">Licenses</a></footer>
+<template id="generic"><i data-icon="FileText"></i></template>
+<template id="folderIcon"><i data-icon="Folder"></i></template>
+</body></html>
